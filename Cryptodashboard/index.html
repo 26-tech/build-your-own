@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Price Dashboard</title>
+
+</head> 
+<body>
+
+    <h1>Crypto Price Tracker</h1>
+
+    <div class="pricebox">
+
+        <div class="assetprice">
+         
+            <img class="asset-logo" src="https://1000logos.net/wp-content/uploads/2018/05/Bitcoin-Logo-500x281.jpg" >
+            <br>
+            Bitcoin<br>
+            <span id="btc-price">$000</span>  
+        </div>
+        <div class="assetprice">
+         
+            <img class="asset-logo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSc8n4vNmMmtIEbcMNE5whAY10yKnOL-8FlUQaD0PI-fMZ4SDTddiJJDd3E&s=10">
+            <br>
+            Ethereum<br>
+            <span id="eth-price">$000</span>  
+        </div>
+          <div class="assetprice">
+         
+            <img class="asset-logo" src="https://cryptologos.cc/logos/solana-sol-logo.png">
+            <br>
+            Solana<br>
+            <span id="sol-price">$000</span>  
+        </div>
+    </div>
+    <div class="panel">
+    <h3>Currency rates</h3>
+<label>
+  Base currency:
+  <select id="base-select">
+    <option value="USD">USD</option>
+    <option value="EUR">EUR</option>
+    <option value="GBP">GBP</option>
+    <option value="INR">INR</option>
+  </select>
+</label>
+<p id="warning" style="color: #b45309;"></p>
+<ul id="fiat-list"></ul>
+<p id="updated"></p>
+<p id="arb"></p></div>
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    color: #222;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  h1 { text-align: center; }
+
+  .pricebox {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .assetprice {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 16px;
+    width: 180px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  }
+  .asset-logo { width: 70px; height: 70px; }
+  .assetprice span { font-size: 1.3em; font-weight: bold; }
+
+  .panel {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 24px;
+  }
+  #warning { color: #b45309; }
+  #arb, #updated { color: #666; font-size: 0.9em; }
+</style>
+    <script>
+  async function loadRates() {
+    const base = document.getElementById("base-select").value;
+    const warning = document.getElementById("warning");
+    const fiatList = document.getElementById("fiat-list");
+
+    try {
+      const res = await fetch("http://localhost:3000/api/rates?base=" + base);
+      const data = await res.json();
+
+      // Warnings from the server (partial data or total failure)
+      warning.textContent = data.warnings ? data.warnings.join(". ") : "";
+
+      // Crypto prices (only update if the server sent them)
+      if (data.crypto) {
+        document.getElementById("btc-price").textContent = "$" + data.crypto.BTC.toLocaleString();
+        document.getElementById("eth-price").textContent = "$" + data.crypto.ETH.toLocaleString();
+        document.getElementById("sol-price").textContent = "$" + data.crypto.SOL.toLocaleString();
+      }
+
+      // Fiat rates
+      fiatList.innerHTML = "";
+      if (data.fiat) {
+        for (const code in data.fiat) {
+          const li = document.createElement("li");
+          li.textContent = "1 " + base + " = " + data.fiat[code] + " " + code;
+          fiatList.appendChild(li);
+        }
+      }
+
+      if (data.updatedAt) {
+        document.getElementById("updated").textContent =
+          "Updated: " + new Date(data.updatedAt).toLocaleTimeString();
+      }
+      if(data.arbitrage){
+        document.getElementById("arb").textContent =
+          "Source gap: BTC "+ data.arbitrage.bitcoin + "%, ETH " + data.arbitrage.ethereum + "%, SOL "+ data.arbitrage.solana + "%";
+      }
+    } catch (err) {
+      console.error("Could not load rates:", err);
+      warning.textContent = "Cannot reach the server. Is it running?";
+    }
+  }
+
+  document.getElementById("base-select").addEventListener("change", loadRates);
+
+  loadRates();
+  setInterval(loadRates, 60000);
+</script>
+    
+</body> 
+</html>
