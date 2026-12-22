@@ -1,3 +1,30 @@
-.template { width: 100px; cursor: pointer; margin: 4px; }
-canvas { border: 1px solid #333; margin-top: 12px; }
-.gallery { display: flex; flex-wrap: wrap; max-height: 250px; overflow-y: auto; }
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+* { box-sizing: border-box; }
+body { margin: 0; background: #F3F4F6; color: #14171F; font-family: Inter, system-ui, sans-serif; }
+.top { display: flex; justify-content: space-between; align-items: center; background: #fff; border-bottom: 1px solid #E2E4E9; padding: 12px 32px; }
+.logo { font-size: 20px; margin: 0; }
+.top a { color: #14171F; font-weight: 600; font-size: 14px; text-decoration: none; padding: 12px 4px; }
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr) 300px; gap: 24px; padding: 24px 32px; max-width: 1280px; margin: 0 auto; }
+.card { background: #fff; border: 1px solid #E2E4E9; border-radius: 10px; padding: 16px; }
+.label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #545A66; margin: 0 0 12px; }
+.stage { display: flex; justify-content: center; align-items: flex-start; background: #E8EAEE; border-radius: 12px; padding: 24px; }
+canvas { width: 100%; max-width: 500px; height: auto; border-radius: 8px; background: #3A4658; }
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; font-size: 13px; font-weight: 600; }
+input[type=text] { height: 44px; border: 1px solid #C5C9D2; border-radius: 8px; padding: 0 12px; font: inherit; font-weight: 400; }
+input[type=range] { accent-color: #1E3A5F; height: 32px; }
+input[type=color] { width: 44px; height: 44px; border: 0; padding: 0; background: none; }
+button { width: 100%; height: 44px; border-radius: 8px; font: 700 15px Inter, sans-serif; cursor: pointer; }
+#downloadBtn { background: #1E3A5F; color: #fff; border: 0; height: 48px; }
+#saveBtn { background: #fff; color: #14171F; border: 1.5px solid #14171F; margin-top: 10px; }
+.gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-height: 560px; overflow-y: auto; }
+.template { width: 100%; height: 84px; object-fit: cover; border-radius: 8px; border: 2px solid transparent; cursor: pointer; }
+.template:hover { border-color: #1E3A5F; }
+#saved { padding: 0 32px 32px; max-width: 1280px; margin: 0 auto; }
+#myMemes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+#myMemes img { width: 100%; height: auto; border-radius: 8px; border: 1px solid #E2E4E9; }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; padding: 16px; }
+  .gallery { display: flex; overflow-x: auto; max-height: none; }
+  .template { width: 72px; height: 56px; flex: none; }
+  .stage { order: -1; padding: 12px; }
+}
